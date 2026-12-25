@@ -7,6 +7,7 @@ and two complaints can point to the same bug.
 | --- | --- | --- | --- | --- | --- |
 | 1 | C2 | Vijay Nagar Friday/Saturday slots page showed 17 slots ending at 10 pm - 11 pm instead of 18 slots including 11 pm - midnight. | `src/slots.js` (`openHours`) — only read `venue.closes` (`23:00`) and ignored `venue.lateClose` (`Fri`/`Sat` -> `24:00`) from `data/venues.json`. | Checked `venue.lateClose?.days?.includes(day)` and used `venue.lateClose.closes` when applicable so late-close days include `23:00–24:00`. | `test/slots.test.js`: "VN-C1 on a Saturday also has the late 23:00 slot" |
 
+| 2 | C3 | Thursday 5 pm - 6 pm slot on Cricket box 1 showed off-peak pricing instead of peak pricing. | `src/pricing.js` (`priceFor`) — peak-hour check used `hour > 17` (missing `17:00`), and `new Date(date)` parsed `YYYY-MM-DD` in UTC, shifting day-of-week checks. | Changed peak cutoff to `hour >= 17` and added `localDayOfWeek` to parse `YYYY-MM-DD` in local time. | `test/pricing.test.js`: "weekday box cricket: off-peak before 17:00, peak from 17:00" |
 ## The migration I added
 
 *Not started yet — add the migration file name, what it creates, and why a JS-only check cannot prevent double bookings once you complete that part of Task 2.*
@@ -19,3 +20,5 @@ and two complaints can point to the same bug.
 ## One thing I learned
 
 *Draft to update once Task 2 is wrapped:* Checking venue-specific rules like `lateClose` in the slot generator rather than hardcoding closing hours keeps weekend availability accurate across venues. Even a small edit in `src/slots.js` can break the app if it throws on missing optional fields, so re-running targeted tests and restarting the server after each change is essential.
+
+Checking venue-specific rules like `lateClose` in `src/slots.js` and avoiding UTC date-parsing shifts in `src/pricing.js` keeps weekend slots and peak pricing accurate. Re-running targeted tests and restarting the server after each edit catches regressions early.

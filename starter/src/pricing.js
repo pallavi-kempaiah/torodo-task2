@@ -16,13 +16,17 @@ async function loadSpecialDates() {
 
 /** Price in paise of the one-hour slot starting at `hour` (IST) on `date` (YYYY-MM-DD). */
 export async function priceFor(pitch, date, hour) {
+  const day = localDayOfWeek(date);
   const table = BASE_PAISE[pitch.sport];
   let price = table.offPeak;
-  if (hour > 17) price = table.peak;
+  if (hour >= 17) price = table.peak;
   if (hour >= 23) price = table.late;
 
   const special = await loadSpecialDates();
-  const day = new Date(date).getDay(); // 0 = Sunday ... 6 = Saturday
+  function localDayOfWeek(dateStr) {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(year, month - 1, day).getDay(); // 0 = Sunday ... 6 = Saturday
+}
   if (day === 0 || day === 6 || special.dates.includes(date)) {
     price += special.surchargePaise;
   }
